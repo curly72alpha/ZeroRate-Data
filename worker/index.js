@@ -483,6 +483,8 @@ const json = (body, maxAge) => new Response(body, {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${maxAge}` },
 });
 
+import { zerofeed } from "./zerofeed.js";
+
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron === HEAVY_CRON) return ctx.waitUntil(updateSp500(env).then(() => updateKospi(env)).then(() => checkHealth(env)));
@@ -491,6 +493,7 @@ export default {
   },
   async fetch(req, env, ctx) {
     const path = new URL(req.url).pathname;
+    if (path.startsWith("/r")) { const zf = await zerofeed(req, env); if (zf) return zf; }
     if (path === "/translate") return translate(req, env);
     if (path === "/latest.json") {
       let text = await env.DATA.get("latest.json", { cacheTtl: 60 });
