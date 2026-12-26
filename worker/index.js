@@ -484,6 +484,7 @@ const json = (body, maxAge) => new Response(body, {
 });
 
 import { zerofeed } from "./zerofeed.js";
+import { count } from "./usage.js";
 
 export default {
   async scheduled(event, env, ctx) {
@@ -492,6 +493,7 @@ export default {
       : Promise.all([updateRates(env), updateExim(env)]));
   },
   async fetch(req, env, ctx) {
+    ctx.waitUntil(count(req, env));
     const path = new URL(req.url).pathname;
     if (path.startsWith("/r")) { const zf = await zerofeed(req, env); if (zf) return zf; }
     if (path === "/translate") return translate(req, env);
